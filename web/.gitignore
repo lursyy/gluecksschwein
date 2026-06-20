@@ -1,0 +1,14 @@
+.DS_Store
+
+# Python
+server/.venv/
+server/.pytest_cache/
+server/.ruff_cache/
+server/__pycache__/
+server/src/**/__pycache__/
+server/tests/**/__pycache__/
+
+# Node / Angular
+client/node_modules/
+client/.angular/
+client/dist/
