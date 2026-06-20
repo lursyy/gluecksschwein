@@ -1,0 +1,149 @@
+<main class="app-shell">
+  <section class="topbar">
+    <div>
+      <h1>Gluecksschwein</h1>
+      <p>{{ status }}</p>
+    </div>
+    <div class="room-chip" *ngIf="roomState() as state">
+      Room <strong>{{ state.roomCode }}</strong>
+    </div>
+  </section>
+
+  <section class="connect-grid" *ngIf="!roomState(); else gameView">
+    <form class="connect-panel" (ngSubmit)="createRoom()">
+      <h2>Create Room</h2>
+      <label>
+        Server
+        <input name="serverBase" [(ngModel)]="serverBase" autocomplete="off">
+      </label>
+      <label>
+        Display name
+        <input name="displayNameCreate" [(ngModel)]="displayName" autocomplete="name">
+      </label>
+      <button type="submit">Create</button>
+    </form>
+
+    <form class="connect-panel" (ngSubmit)="joinRoom()">
+      <h2>Join Room</h2>
+      <label>
+        Room code
+        <input name="joinRoomCode" [(ngModel)]="joinRoomCode" autocomplete="off">
+      </label>
+      <label>
+        Display name
+        <input name="displayNameJoin" [(ngModel)]="displayName" autocomplete="name">
+      </label>
+      <button type="submit">Join</button>
+      <button type="button" class="secondary" [disabled]="!playerId()" (click)="reconnect()">
+        Reconnect
+      </button>
+    </form>
+  </section>
+
+  <ng-template #gameView>
+    <section class="game" *ngIf="roomState() as state">
+      <aside class="side-panel">
+        <label>
+          Your name
+          <input [(ngModel)]="displayName" (blur)="updateName()">
+        </label>
+        <label class="ready-row">
+          <input
+            type="checkbox"
+            [ngModel]="me()?.ready ?? false"
+            (ngModelChange)="setReady($event)"
+          >
+          Ready
+        </label>
+        <button [disabled]="!canStartRound()" (click)="startNextRound()">Start next round</button>
+        <button class="secondary" (click)="leaveLocalRoom()">Leave locally</button>
+        <p class="error" *ngIf="rejected()">{{ rejected() }}</p>
+      </aside>
+
+      <section class="table-panel">
+        <div class="status-line">
+          <span>{{ state.phase | titlecase }}</span>
+          <span>{{ state.roundMode | titlecase }}</span>
+          <span>Turn: {{ playerName(state.currentTurnPlayerId) }}</span>
+        </div>
+
+        <div class="seats">
+          <article
+            class="seat"
+            *ngFor="let player of state.players; trackBy: trackPlayer"
+            [class.current]="player.playerId === state.currentTurnPlayerId"
+            [class.me]="player.playerId === playerId()"
+          >
+            <strong>{{ player.displayName }}</strong>
+            <span>Seat {{ player.seat + 1 }}</span>
+            <span>{{ player.handCount }} cards</span>
+            <span>{{ player.connected ? 'Online' : 'Offline' }}</span>
+          </article>
+        </div>
+
+        <div class="trick">
+          <h2>Current Trick</h2>
+          <div class="played-cards">
+            <article class="played-card" *ngFor="let played of state.currentTrick">
+              <span>{{ playerName(played.playerId) }}</span>
+              <strong>{{ cardLabel(played.card) }}</strong>
+            </article>
+            <article class="played-card empty" *ngFor="let slot of [].constructor(4 - state.currentTrick.length)">
+              Empty
+            </article>
+          </div>
+          <p>{{ state.completedTrickCount }} / 8 tricks completed</p>
+        </div>
+
+        <div class="pre-round" *ngIf="state.phase === 'pre_round' && isMyTurn()">
+          <h2>Choose Round Mode</h2>
+          <div class="choice-row">
+            <select [(ngModel)]="selectedSuit">
+              <option *ngFor="let suit of suits" [ngValue]="suit">{{ suitLabels[suit] }}</option>
+            </select>
+            <button (click)="chooseRoundMode('ramsch')">Weiter</button>
+            <button (click)="chooseRoundMode('sauspiel', selectedSuit)">Sauspiel</button>
+            <button (click)="chooseRoundMode('farb_solo', selectedSuit)">Solo</button>
+            <button (click)="chooseRoundMode('farb_wenz', selectedSuit)">Farbwenz</button>
+            <button (click)="chooseRoundMode('wenz')">Wenz</button>
+          </div>
+        </div>
+
+        <div class="hand">
+          <h2>Your Hand</h2>
+          <div class="hand-cards">
+            <button
+              class="card-button"
+              *ngFor="let card of hand(); trackBy: trackCard"
+              [disabled]="state.phase !== 'round' || !isMyTurn()"
+              (click)="playCard(card)"
+            >
+              {{ cardLabel(card) }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="score-panel">
+        <h2>Scoreboard</h2>
+        <table *ngIf="state.scoreBoard.length; else emptyScore">
+          <thead>
+            <tr>
+              <th>Round</th>
+              <th *ngFor="let player of state.players">{{ player.displayName }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of state.scoreBoard; let index = index">
+              <td>{{ index + 1 }}</td>
+              <td *ngFor="let player of state.players">{{ scoreFor(row, player.playerId) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #emptyScore>
+          <p>No rounds completed.</p>
+        </ng-template>
+      </aside>
+    </section>
+  </ng-template>
+</main>
