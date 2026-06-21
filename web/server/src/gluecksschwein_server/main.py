@@ -5,11 +5,18 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 from starlette import status
+from starlette.middleware.cors import CORSMiddleware
 
 from .room import CommandResult, Room, RoomError, RoomManager
 from .rules import Card, Rank, RoundMode, Suit
 
 app = FastAPI(title="Gluecksschwein Server")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 rooms = RoomManager()
 
 

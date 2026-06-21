@@ -2,38 +2,58 @@
   <section class="topbar">
     <div>
       <h1>Gluecksschwein</h1>
-      <p>{{ status }}</p>
+      <p data-testid="connection-status">{{ status }}</p>
     </div>
-    <div class="room-chip" *ngIf="roomState() as state">
+    <div class="room-chip" data-testid="room-chip" *ngIf="roomState() as state">
       Room <strong>{{ state.roomCode }}</strong>
     </div>
   </section>
 
   <section class="connect-grid" *ngIf="!roomState(); else gameView">
-    <form class="connect-panel" (ngSubmit)="createRoom()">
+    <form class="connect-panel" data-testid="create-room-form" (ngSubmit)="createRoom()">
       <h2>Create Room</h2>
       <label>
         Server
-        <input name="serverBase" [(ngModel)]="serverBase" autocomplete="off">
+        <input
+          name="serverBase"
+          data-testid="server-base-input"
+          [(ngModel)]="serverBase"
+          autocomplete="off"
+        >
       </label>
       <label>
         Display name
-        <input name="displayNameCreate" [(ngModel)]="displayName" autocomplete="name">
+        <input
+          name="displayNameCreate"
+          data-testid="create-display-name-input"
+          [(ngModel)]="displayName"
+          autocomplete="name"
+        >
       </label>
-      <button type="submit">Create</button>
+      <button type="submit" data-testid="create-room-button">Create</button>
     </form>
 
-    <form class="connect-panel" (ngSubmit)="joinRoom()">
+    <form class="connect-panel" data-testid="join-room-form" (ngSubmit)="joinRoom()">
       <h2>Join Room</h2>
       <label>
         Room code
-        <input name="joinRoomCode" [(ngModel)]="joinRoomCode" autocomplete="off">
+        <input
+          name="joinRoomCode"
+          data-testid="join-room-code-input"
+          [(ngModel)]="joinRoomCode"
+          autocomplete="off"
+        >
       </label>
       <label>
         Display name
-        <input name="displayNameJoin" [(ngModel)]="displayName" autocomplete="name">
+        <input
+          name="displayNameJoin"
+          data-testid="join-display-name-input"
+          [(ngModel)]="displayName"
+          autocomplete="name"
+        >
       </label>
-      <button type="submit">Join</button>
+      <button type="submit" data-testid="join-room-button">Join</button>
       <button type="button" class="secondary" [disabled]="!playerId()" (click)="reconnect()">
         Reconnect
       </button>
@@ -55,21 +75,28 @@
           >
           Ready
         </label>
-        <button [disabled]="!canStartRound()" (click)="startNextRound()">Start next round</button>
+        <button
+          data-testid="start-round-button"
+          [disabled]="!canStartRound()"
+          (click)="startNextRound()"
+        >
+          Start next round
+        </button>
         <button class="secondary" (click)="leaveLocalRoom()">Leave locally</button>
         <p class="error" *ngIf="rejected()">{{ rejected() }}</p>
       </aside>
 
       <section class="table-panel">
-        <div class="status-line">
-          <span>{{ state.phase | titlecase }}</span>
+        <div class="status-line" data-testid="status-line">
+          <span data-testid="phase-label">{{ state.phase | titlecase }}</span>
           <span>{{ state.roundMode | titlecase }}</span>
           <span>Turn: {{ playerName(state.currentTurnPlayerId) }}</span>
         </div>
 
-        <div class="seats">
+        <div class="seats" data-testid="seat-list">
           <article
             class="seat"
+            data-testid="seat"
             *ngFor="let player of state.players; trackBy: trackPlayer"
             [class.current]="player.playerId === state.currentTurnPlayerId"
             [class.me]="player.playerId === playerId()"

@@ -54,6 +54,22 @@ def test_rest_health_and_room_lifecycle() -> None:
         assert "hand" not in summary["players"][0]
 
 
+def test_rooms_post_cors_preflight() -> None:
+    with TestClient(app) as client:
+        response = client.options(
+            "/rooms",
+            headers={
+                "Origin": "http://localhost:4200",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == "http://localhost:4200"
+        assert "POST" in response.headers["access-control-allow-methods"]
+
+
 def test_websocket_broadcasts_state_and_private_hands_only_to_owner() -> None:
     with TestClient(app) as client:
         room_code, player_ids = create_full_room(client)

@@ -32,5 +32,14 @@ The browser stores room code, player ID, and server URL in `localStorage` for re
 
 ```sh
 npm run build
+npm run e2e
 npm audit --omit=dev
 ```
+
+If the browser binaries are missing, install them once:
+
+```sh
+npx playwright install
+```
+
+`npm run e2e` starts the FastAPI backend and Angular dev server automatically unless compatible servers are already running on ports `8000` and `4200`.

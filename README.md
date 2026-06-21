@@ -71,7 +71,15 @@ Frontend:
 ```sh
 cd web/client
 npm run build
+npm run e2e
 npm audit --omit=dev
+```
+
+If Playwright browsers are not installed on the machine yet, run:
+
+```sh
+cd web/client
+npx playwright install
 ```
 
 ### Notes
@@ -79,3 +87,4 @@ npm audit --omit=dev
 - State is in-memory only. Restarting the backend clears all rooms.
 - There is no account auth or persistent storage in this version.
 - Production npm dependencies audit clean with `npm audit --omit=dev`; the full npm audit may include Angular dev-tooling advisories.
+- Web CI is not wired yet; planned CI and broader e2e coverage are tracked in `future_work.md`.

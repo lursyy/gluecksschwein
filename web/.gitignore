@@ -12,3 +12,5 @@ server/tests/**/__pycache__/
 client/node_modules/
 client/.angular/
 client/dist/
+client/playwright-report/
+client/test-results/
